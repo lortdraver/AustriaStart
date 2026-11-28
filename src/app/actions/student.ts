@@ -14,9 +14,9 @@ import { audit } from "@/lib/audit";
 import { generateJson, describeAiError } from "@/lib/ai";
 import { aiEnabled } from "@/lib/config";
 import { demoCourses } from "@/lib/demo-data";
-import { removeChatDocumentFiles } from "@/lib/chat-documents";
+import { STORAGE_ROOT, removeChatDocumentFiles } from "@/lib/chat-documents";
 
-const STORAGE_DIR = path.join(process.cwd(), "storage", "transcripts");
+const STORAGE_DIR = path.join(STORAGE_ROOT, "transcripts");
 /** Matches experimental.serverActions.bodySizeLimit in next.config.ts (plus multipart overhead there). */
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Per-user caps: stored transcripts, uploads per hour and AI extractions per hour. */

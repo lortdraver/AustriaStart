@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { burnPasswordCheck, clientIp, createSession, destroySession, getCurrentUser, hashPassword, hashToken, limiter, newToken, rateLimit, verifyPassword } from "@/lib/auth";
 import { sendVerificationEmail } from "@/lib/email";
 import { parseJson } from "@/lib/json";
-import { DEMO_MODE } from "@/lib/config";
+import { DEMO_ADMIN_LOGIN, DEMO_MODE } from "@/lib/config";
 import { audit } from "@/lib/audit";
 import { DEMO_ACCOUNTS, demoAccountAllowed } from "@/lib/demo-accounts";
 import { KeyedSerializer, failureDelayMs } from "@/lib/rate-limit";
@@ -145,6 +145,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
 export async function demoLogin(formData: FormData): Promise<void> {
   if (!DEMO_MODE) redirect("/login");
   const key = String(formData.get("role") ?? "student");
+  if (key === "admin" && !DEMO_ADMIN_LOGIN) redirect("/login");
   const account = key === "admin" ? DEMO_ACCOUNTS.admin : key === "ukraine" ? DEMO_ACCOUNTS.ukraine : DEMO_ACCOUNTS.student;
   const user = await db.user.findFirst({ where: { isDemo: true, email: account.email } });
   if (!user) redirect("/login?error=demo-missing");

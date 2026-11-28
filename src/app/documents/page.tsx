@@ -19,6 +19,7 @@ export default async function DocumentsPage(props: PageProps<"/documents">) {
   return (
     <>
       <PageHeader
+        tone="documents"
         eyebrow="Documents database"
         title="Every document you’ll be asked for"
         lead="What each document is, why you need it, where to get it, how to submit it — and how much time you have."

@@ -2,6 +2,8 @@ import { PROVIDER_COMPANIES, PROVIDER_LABELS, selectProvider } from "./ai-core";
 
 /** Opt-in: demo logins, the development mailbox and demo tools exist only when DEMO_MODE="true". */
 export const DEMO_MODE = process.env.DEMO_MODE === "true";
+/** The demo admin login (approves content changes) is off in production unless DEMO_ADMIN_LOGIN="true". */
+export const DEMO_ADMIN_LOGIN = DEMO_MODE && (process.env.DEMO_ADMIN_LOGIN === "true" || process.env.NODE_ENV !== "production");
 
 export const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 

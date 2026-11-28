@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
-import { DEMO_MODE } from "./config";
+import { DEMO_ADMIN_LOGIN, DEMO_MODE } from "./config";
 import { demoAccountAllowed } from "./demo-accounts";
 import { RateLimiter, pickClientIp } from "./rate-limit";
 
@@ -80,7 +80,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
   if (!session || session.expiresAt < new Date()) return null;
   const u = session.user;
   // Demo accounts (seeded with a shared password) only work while DEMO_MODE="true".
-  if (!demoAccountAllowed(u.isDemo, DEMO_MODE)) return null;
+  if (!demoAccountAllowed(u.isDemo, DEMO_MODE, u.role, DEMO_ADMIN_LOGIN)) return null;
   return {
     id: u.id,
     email: u.email,

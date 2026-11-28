@@ -19,6 +19,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 120_000,
-    env: { DEMO_MODE: "true", ANTHROPIC_API_KEY: "", GEMINI_API_KEY: "", AI_PROVIDER: "", APP_URL: `http://localhost:${PORT}` },
+    env: { DEMO_MODE: "true", DEMO_ADMIN_LOGIN: "true", ANTHROPIC_API_KEY: "", GEMINI_API_KEY: "", AI_PROVIDER: "", APP_URL: `http://localhost:${PORT}` },
   },
 });

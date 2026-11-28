@@ -42,7 +42,7 @@ npm run setup               # create the SQLite DB and seed research content + D
 npm run dev                 # http://localhost:3000
 ```
 
-Demo accounts (with `DEMO_MODE="true"`): use the buttons on `/login`. They sign you in as a fictional student (Sofia), a fictional Ukrainian newcomer (Olena) or a demo administrator. The demo password for direct sign-in is the `SEED_DEMO_PASSWORD` you set in `.env` (there is no default; the seed fails without it). The seed creates demo accounts only when `DEMO_MODE="true"`, and demo accounts cannot sign in while demo mode is off. The emails use the reserved `.invalid` domain.
+Demo accounts (with `DEMO_MODE="true"`): use the buttons on `/login`. They sign you in as a fictional student (Sofia), a fictional Ukrainian newcomer (Olena) or a demo administrator. The demo password for direct sign-in is the `SEED_DEMO_PASSWORD` you set in `.env` (there is no default: if it is empty the seed sets a random password, and the demo buttons still work). The seed creates demo accounts only when `DEMO_MODE="true"`, and demo accounts cannot sign in while demo mode is off. The emails use the reserved `.invalid` domain.
 
 Useful scripts:
 
@@ -59,8 +59,10 @@ Useful scripts:
 
 | Variable | Required | Description |
 |---|---|---|
-| `DATABASE_URL` | yes | `file:./dev.db` (SQLite) or a PostgreSQL URL |
+| `DATABASE_URL` | yes | `file:./dev.db` (SQLite) or a PostgreSQL URL (Neon: the pooled connection string). The Prisma provider follows it automatically (`scripts/prisma-provider.mjs`) |
+| `DIRECT_URL` | no | PostgreSQL only: the non-pooled connection (Neon: "direct") used for `prisma db push` |
 | `APP_URL` | yes | Public base URL, used in verification links |
+| `DEMO_ADMIN_LOGIN` | no | `"true"` shows the *Enter as demo admin* button in a production build. Off by default in production, so a public demo does not let everyone approve content changes |
 | `DEMO_MODE` | no | `"true"` enables demo logins, the development mailbox (`/dev-mailbox`) and demo tools. **Leave unset in production.** |
 | `AI_PROVIDER` | no | `gemini` or `anthropic`. Empty means automatic: Gemini if `GEMINI_API_KEY` is set, else Anthropic if `ANTHROPIC_API_KEY` is set |
 | `GEMINI_API_KEY` | no | Turns on AI answers, AI change analysis and transcript extraction through Google Gemini. Free key at aistudio.google.com |
@@ -69,7 +71,7 @@ Useful scripts:
 | `ANTHROPIC_MODEL` | no | Overrides the Claude model (default `claude-opus-5-5`) |
 
 > **Gemini free tier:** Google may use prompts and responses from the free tier to improve its products. Use it for the hackathon demo with **DEMO DATA only** (demo accounts, demo transcripts). Do not enter real personal data or real transcripts. For real users, use a paid tier or another provider and update the privacy notice.
-| `SEED_DEMO_PASSWORD` | with `DEMO_MODE="true"` | Password for the seeded demo accounts (no default, at least 10 characters) |
+| `SEED_DEMO_PASSWORD` | no | Password for direct sign-in to the seeded demo accounts (at least 10 characters; empty = random) |
 
 Secrets live only in environment variables; `.env*` is git-ignored.
 
@@ -81,8 +83,8 @@ Content comes from `docs/research/data/*.json`. The research agents produced the
 
 ## Deployment (e.g. Vercel + Neon)
 
-1. Create a PostgreSQL database (e.g. Neon) and set `DATABASE_URL`.
-2. In `prisma/schema.prisma` change `provider = "sqlite"` to `provider = "postgresql"`.
+1. Create a PostgreSQL database (e.g. Neon) and set `DATABASE_URL` (pooled) and `DIRECT_URL` (direct). The npm scripts switch the Prisma provider to PostgreSQL by themselves when `DATABASE_URL` is a `postgres://` URL.
+2. Uploaded letters and transcripts: on Vercel they go to the instance temp folder (ephemeral, enough for a demo). Use object storage (e.g. Vercel Blob) for real users.
 3. Set `APP_URL` and, optionally, an AI key (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`). Do **not** set `DEMO_MODE` on a public deployment.
 4. Run `npx prisma db push && npm run db:seed` once against the production database. The seed creates demo accounts; delete them, or use them only behind `DEMO_MODE`.
 5. Deploy (`npm run build`).

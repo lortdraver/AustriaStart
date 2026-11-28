@@ -96,15 +96,14 @@ test("falls asleep when idle and wakes up startled, then happy, with a greeting"
   await expect(page.getByRole("button", { name: "How can I help?" })).toBeVisible();
 });
 
-test("the greeting bubble can be dismissed for the session", async ({ page }) => {
+test("the greeting bubble can be dismissed, and greets again on the next page load", async ({ page }) => {
   await page.goto("/");
   const bubble = page.getByRole("button", { name: "How can I help?" });
   await expect(bubble).toBeVisible({ timeout: 8_000 });
   await page.getByRole("button", { name: "Dismiss the greeting" }).click();
   await expect(bubble).toHaveCount(0);
   await page.goto("/guides");
-  await page.waitForTimeout(4_000);
-  await expect(page.getByRole("button", { name: "How can I help?" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "How can I help?" })).toBeVisible({ timeout: 8_000 });
 });
 
 test("at 360px the panel is a full-screen sheet without horizontal scroll", async ({ page }) => {

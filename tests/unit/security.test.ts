@@ -173,6 +173,11 @@ test("demo accounts may sign in only in demo mode", () => {
   assert.equal(demoAccountAllowed(true, false), false);
   assert.equal(demoAccountAllowed(false, false), true);
   assert.equal(demoAccountAllowed(false, true), true);
+  // The demo admin also needs DEMO_ADMIN_LOGIN; real admins are never affected.
+  assert.equal(demoAccountAllowed(true, true, "ADMIN", false), false);
+  assert.equal(demoAccountAllowed(true, true, "ADMIN", true), true);
+  assert.equal(demoAccountAllowed(true, true, "STUDENT", false), true);
+  assert.equal(demoAccountAllowed(false, false, "ADMIN", false), true);
 });
 
 test("seed creates demo accounts only with DEMO_MODE=true and never with a default password", () => {
@@ -180,10 +185,12 @@ test("seed creates demo accounts only with DEMO_MODE=true and never with a defau
   assert.equal(shouldSeedDemo({ DEMO_MODE: "false" }), false);
   assert.equal(shouldSeedDemo({}), false);
   assert.equal(shouldSeedDemo({ DEMO_MODE: "TRUE" }), false);
-  assert.throws(() => demoSeedPassword({}), /SEED_DEMO_PASSWORD is not set/);
-  assert.throws(() => demoSeedPassword({ SEED_DEMO_PASSWORD: "   " }), /not set/);
+  const a = demoSeedPassword({});
+  const b = demoSeedPassword({ SEED_DEMO_PASSWORD: "   " });
+  assert.equal(a.generated, true, "no password set: a random one, never a fixed default");
+  assert.ok(a.password.length >= 32 && a.password !== b.password);
   assert.throws(() => demoSeedPassword({ SEED_DEMO_PASSWORD: "short" }), /at least 10/);
-  assert.equal(demoSeedPassword({ SEED_DEMO_PASSWORD: "a-long-demo-pass" }), "a-long-demo-pass");
+  assert.deepEqual(demoSeedPassword({ SEED_DEMO_PASSWORD: "a-long-demo-pass" }), { password: "a-long-demo-pass", generated: false });
   const seed = readFileSync(path.join("prisma", "seed.ts"), "utf8");
   assert.doesNotMatch(seed, /demo-austriastart/, "no hard-coded fallback password in the seed");
 });

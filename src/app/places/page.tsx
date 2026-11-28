@@ -26,6 +26,7 @@ export default async function PlacesPage() {
   return (
     <>
       <PageHeader
+        tone="places"
         eyebrow="Useful places"
         title="Offices and services in Klagenfurt & Carinthia"
         lead="Contact details and opening hours are only shown when we found them on an official page — otherwise follow the website link."

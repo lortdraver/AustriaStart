@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Tone } from "./sections";
 import type { ReactNode } from "react";
 import { BadgeCheck, CircleAlert, CircleHelp, FlaskConical, Scale, GraduationCap, Lightbulb, Hourglass, TriangleAlert } from "lucide-react";
 
@@ -23,16 +24,19 @@ export function PageHeader({
   title,
   lead,
   children,
+  tone,
 }: {
   eyebrow?: string;
   title: string;
   lead?: ReactNode;
   children?: ReactNode;
+  /** Section colour for the banner (see SECTIONS); without it the banner is neutral. */
+  tone?: Tone;
 }) {
   return (
-    <header className="border-b border-line bg-surface">
+    <header className={tone ? `section-banner tone-${tone}` : "border-b border-line bg-surface"}>
       <Container className="py-10 sm:py-14">
-        {eyebrow && <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-accent">{eyebrow}</p>}
+        {eyebrow && <p className={`mb-3 text-xs font-semibold uppercase tracking-[0.14em] ${tone ? "tone-eyebrow" : "text-accent"}`}>{eyebrow}</p>}
         <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
         {lead && <div className="prose-text mt-4 text-base text-muted sm:text-lg">{lead}</div>}
         {children && <div className="mt-6">{children}</div>}

@@ -29,10 +29,10 @@ export default async function BenefitPage(props: PageProps<"/benefits/[slug]">) 
 
   return (
     <article>
-      <header className="border-b border-line bg-recommend-soft">
+      <header className="section-banner tone-benefits">
         <Container className="py-10">
           <Link href="/benefits" className="text-sm font-semibold text-ink/70 hover:text-ink">← Benefits &amp; opportunities</Link>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-recommend">{CATEGORY_LABEL[b.category] ?? b.category}</p>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] tone-eyebrow">{CATEGORY_LABEL[b.category] ?? b.category}</p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl">{b.name}</h1>
           <p className="prose-text mt-4 text-lg text-ink/75">{b.provides}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">

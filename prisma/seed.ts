@@ -217,7 +217,9 @@ async function seedMonitoredSources() {
 }
 
 async function seedDemo(universityId: string) {
-  const password = await bcrypt.hash(demoSeedPassword(process.env), 12);
+  const seedPw = demoSeedPassword(process.env);
+  if (seedPw.generated) console.log("  SEED_DEMO_PASSWORD is empty: demo accounts got a random password (use the demo buttons on /login).");
+  const password = await bcrypt.hash(seedPw.password, 12);
   const programs = await db.program.findMany({ where: { universityId } });
   const master = programs.find((p) => /master|msc/i.test(`${p.degree} ${p.name}`) && p.ectsTotal === 120) ?? programs[0];
   const bachelor = programs.find((p) => /bachelor|bsc|ba\b/i.test(`${p.degree} ${p.name}`)) ?? programs[0];

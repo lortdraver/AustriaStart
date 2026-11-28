@@ -27,6 +27,7 @@ export default async function GuidesPage(props: PageProps<"/guides">) {
   return (
     <>
       <PageHeader
+        tone="arrival"
         eyebrow="After Arrival"
         title="Guides for life in Austria — after you’ve arrived"
         lead="Procedures and practical issues you face once you live here: registration, permits, insurance, university, work and everyday life. Each guide shows who needs it, the deadlines that apply and the official sources."

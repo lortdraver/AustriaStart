@@ -18,9 +18,19 @@ type Access = "ok" | "signin" | "verify";
 type View = "welcome" | "chat";
 
 const SUGGESTIONS = ["What should I do in my first week in Klagenfurt?", "How do I renew my residence permit?", "Can I get a tax refund from my part-time job?"];
-const BUBBLE_KEY = "as-assistant-bubble-dismissed";
 const OPENED_KEY = "as-assistant-opened";
 const SLEEP_AFTER_MS = 60_000;
+const LAUNCHER_SIZE = 68;
+/** Length of the page-load greeting animation (keep in sync with .is-greeting in globals.css). */
+const GREET_MS = 3900;
+/** How long the "Hi there!" bubble stays after the greeting. */
+const GREET_BUBBLE_MS = 7000;
+/** Clicks closer together than this are pokes (click-spam), not requests for the chat. */
+const POKE_GAP_MS = 600;
+const RUN_HOPS = 5;
+const RUN_HOP_MS = 900;
+const DRAG_THRESHOLD = 6;
+type Antic = "none" | "hurt" | "offended" | "running" | "dragged";
 const ERRORS: Record<Exclude<WidgetAskResult, { ok: true }>["error"], string> = {
   signin: "Sign in to ask the assistant.",
   verify: "Verify your university email first.",
@@ -66,26 +76,51 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
     moodTimer.current = setTimeout(() => setMood("idle"), ms);
   }, []);
 
-  // Starts happy (the greeting face), then idles.
+  /**
+   * Greeting on every page load (full load or reload, not client-side navigation): hops up from
+   * below, looks around with wide eyes, notices the visitor (happy squint, ring, sparkles), two
+   * happy hops and a sway, the "Hi there!" bubble, then a wink. The body moves via CSS
+   * (.is-greeting, GREET_MS long); this effect only switches the face and the bubble.
+   * Reduced motion: just the happy face and the bubble.
+   */
+  const [greeting, setGreeting] = useState(false);
+  const greetTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stopGreeting = useCallback(() => {
+    greetTimers.current.forEach(clearTimeout);
+    greetTimers.current = [];
+    setGreeting(false);
+  }, []);
   useEffect(() => {
-    moodTimer.current = setTimeout(() => setMood("idle"), 2500);
+    const at = (ms: number, fn: () => void) => greetTimers.current.push(setTimeout(fn, ms));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) {
+      at(0, () => setMood("happy"));
+      at(400, () => setBubble(true));
+      at(2500, () => setMood((m) => (m === "happy" ? "idle" : m)));
+    } else {
+      at(0, () => {
+        setGreeting(true);
+        setMood("greeting");
+      });
+      at(1600, () => setMood("greeted"));
+      at(2100, () => setBubble(true));
+      at(GREET_MS, () => {
+        setGreeting(false);
+        setMood((m) => (m === "greeted" ? "happy" : m));
+      });
+      at(GREET_MS + 1800, () => setMood((m) => (m === "happy" ? "idle" : m)));
+    }
+    at(2100 + GREET_BUBBLE_MS, () => setBubble(false));
+    const timers = greetTimers.current;
+    return () => timers.forEach(clearTimeout);
   }, []);
 
+  // Attention cue (glow, ripple) once the greeting is over, until the chat is opened once.
   useEffect(() => {
     if (sessionStorage.getItem(OPENED_KEY)) return;
-    const t = setTimeout(() => setCalling(true), 1200);
+    const t = setTimeout(() => setCalling(true), GREET_MS + 200);
     return () => clearTimeout(t);
   }, []);
-
-  // "How can I help?" bubble after a few seconds, unless dismissed in this session.
-  useEffect(() => {
-    if (sessionStorage.getItem(BUBBLE_KEY)) return;
-    const t = setTimeout(() => {
-      setBubble(true);
-      flash("happy", 2000);
-    }, 3000);
-    return () => clearTimeout(t);
-  }, [flash]);
 
   // Falls asleep after a minute without interaction. Activity elsewhere on the page only resets
   // the countdown: once asleep, it sleeps until someone hovers, focuses or taps it (wakeUp).
@@ -121,9 +156,209 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
     }, 420);
   }, []);
 
+  // ── Click-spam antics (pointer only): pokes → "Ouch!" → sulking (dodges the cursor) → runs
+  // around the screen → comes home and forgives. Keyboard and screen-reader activation
+  // (click with detail 0) always just opens the chat. Reduced motion: no dodging or running.
+  const [antic, setAnticState] = useState<Antic>("none");
+  const anticRef = useRef<Antic>("none");
+  const setAntic = (a: Antic) => {
+    anticRef.current = a;
+    setAnticState(a);
+  };
+  const [say, setSay] = useState<string | null>(null);
+  const [offset, setOffsetState] = useState({ x: 0, y: 0 });
+  const offsetRef = useRef({ x: 0, y: 0 });
+  const setOffset = (o: { x: number; y: number }) => {
+    offsetRef.current = o;
+    setOffsetState(o);
+  };
+  const dockRef = useRef<HTMLDivElement>(null);
+  const pokes = useRef<number[]>([]);
+  const anticTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = (fn: () => void, ms: number) => {
+    anticTimers.current.push(setTimeout(fn, ms));
+  };
+  const clearAntics = () => {
+    anticTimers.current.forEach(clearTimeout);
+    anticTimers.current = [];
+  };
+  useEffect(() => () => anticTimers.current.forEach(clearTimeout), []);
+  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const holdMood = (m: Mood) => {
+    if (moodTimer.current) clearTimeout(moodTimer.current);
+    setMood(m);
+  };
+  /** How far the dock can move up/left from its home corner and stay fully on screen. */
+  const room = () => {
+    const r = dockRef.current?.getBoundingClientRect();
+    if (!r) return { x: 0, y: 0 };
+    return { x: Math.max(0, r.left - offsetRef.current.x - 8), y: Math.max(0, r.top - offsetRef.current.y - 8) };
+  };
+  const forgive = () => {
+    clearAntics();
+    setAntic("none");
+    setOffset({ x: 0, y: 0 });
+    setSay("Okay, I forgive you.");
+    flash("happy", 2200);
+    later(() => setSay(null), 2400);
+  };
+  const calmDown = () => {
+    clearAntics();
+    setAntic("none");
+    setOffset({ x: 0, y: 0 });
+    setSay(null);
+    holdMood("idle");
+  };
+  const sulk = () => {
+    clearAntics();
+    setAntic("offended");
+    holdMood("offended");
+    setSay("Hmph!");
+    dodged.current = false;
+    later(forgive, 9000);
+  };
+  const hurt = () => {
+    clearAntics();
+    setAntic("hurt");
+    holdMood("hurt");
+    setSay("Ouch! That hurts!");
+    later(sulk, 2200);
+  };
+  const runAway = () => {
+    clearAntics();
+    setAntic("running");
+    holdMood("running");
+    setSay(null);
+    const max = room();
+    const hop = (i: number) => {
+      if (i === RUN_HOPS) {
+        setOffset({ x: 0, y: 0 });
+        later(() => {
+          holdMood("offended");
+          setSay("Phew…");
+          later(forgive, 1600);
+        }, RUN_HOP_MS);
+        return;
+      }
+      // Alternate between the left and right halves so every hop is a visible dash.
+      const side = i % 2 === 0 ? 0.5 + Math.random() * 0.5 : Math.random() * 0.45;
+      setOffset({ x: -Math.round(side * max.x), y: -Math.round(Math.random() * max.y) });
+      later(() => hop(i + 1), RUN_HOP_MS);
+    };
+    hop(0);
+  };
+  // ── Drag (mouse or touch): grumbles while carried, stays where dropped until the next page
+  // load. Moving under DRAG_THRESHOLD px is still a normal click.
+  const drag = useRef<{ id: number; x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  /** Offsets that keep the whole dock inside the viewport (8px margin). */
+  const bounds = () => {
+    const r = dockRef.current?.getBoundingClientRect();
+    if (!r) return { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+    const left = r.left - offsetRef.current.x;
+    const top = r.top - offsetRef.current.y;
+    return {
+      minX: -Math.max(0, left - 8),
+      maxX: Math.max(0, window.innerWidth - (left + r.width) - 8),
+      minY: -Math.max(0, top - 8),
+      maxY: Math.max(0, window.innerHeight - (top + r.height) - 8),
+    };
+  };
+  const startDrag = () => {
+    stopGreeting();
+    clearAntics();
+    setAntic("dragged");
+    holdMood("angry");
+    setSay("Hey! Put me down!");
+    later(() => setSay("Grr…"), 1600);
+  };
+  const drop = () => {
+    clearAntics();
+    setAntic("none");
+    setSay("Hmph.");
+    flash("offended", 1600);
+    later(() => setSay(null), 1600);
+  };
+  const onLauncherPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 || anticRef.current === "running" || anticRef.current === "hurt") return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: offsetRef.current.x, oy: offsetRef.current.y, moved: false };
+  };
+  const onLauncherPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      d.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      startDrag();
+    }
+    const b = bounds();
+    setOffset({ x: Math.min(b.maxX, Math.max(b.minX, d.ox + dx)), y: Math.min(b.maxY, Math.max(b.minY, d.oy + dy)) });
+  };
+  const onLauncherPointerUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!d.moved) return;
+    // The click that follows this pointerup belongs to the drag, not to the chat or the pokes.
+    suppressClick.current = true;
+    setTimeout(() => (suppressClick.current = false), 400);
+    drop();
+  };
+
+  /** While sulking, the first approach of the cursor makes it hop aside; the second try catches it. */
+  const dodged = useRef(false);
+  const dodge = () => {
+    if (dodged.current) return;
+    dodged.current = true;
+    const max = room();
+    setOffset({ x: offsetRef.current.x - Math.min(130, max.x + offsetRef.current.x), y: offsetRef.current.y - Math.min(70, max.y + offsetRef.current.y) });
+  };
+
+  const onLauncherClick = (e: React.MouseEvent) => {
+    if (suppressClick.current) {
+      suppressClick.current = false;
+      return;
+    }
+    // detail 0 = keyboard, screen reader or programmatic activation: always the chat.
+    if (e.detail === 0) {
+      if (anticRef.current !== "none") calmDown();
+      return toggle();
+    }
+    const a = anticRef.current;
+    if (a === "running" || a === "hurt") return;
+    if (a === "offended") {
+      if (reducedMotion()) {
+        forgive();
+        return;
+      }
+      return runAway();
+    }
+    const now = e.timeStamp;
+    const recent = pokes.current.filter((t) => now - t < 2000);
+    const quick = recent.length > 0 && now - recent[recent.length - 1] < POKE_GAP_MS;
+    pokes.current = quick ? [...recent, now] : [now];
+    if (!quick) return toggle();
+    // A quick follow-up click is a poke, not a request for the chat (it undoes the first open).
+    if (open) close();
+    if (pokes.current.length >= 4) {
+      pokes.current = [];
+      hurt();
+    } else {
+      flash("angry", 1400);
+    }
+  };
+
   const bubbleHide = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onLauncherEnter = () => {
+  const onLauncherEnter = (e: React.PointerEvent) => {
     if (bubbleHide.current) clearTimeout(bubbleHide.current);
+    if (anticRef.current === "offended") {
+      if (e.pointerType === "mouse" && !reducedMotion()) dodge();
+      return;
+    }
+    if (anticRef.current !== "none") return;
     if (open || pending) return;
     if (mood === "sleepy") wakeUp();
     else flash("surprised", 800);
@@ -166,13 +401,14 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
 
   if (pathname?.startsWith("/assistant")) return null;
 
-  const dismissBubble = () => {
-    setBubble(false);
-    sessionStorage.setItem(BUBBLE_KEY, "1");
-  };
+  const dismissBubble = () => setBubble(false);
 
   const toggle = () => {
     dismissBubble();
+    if (greeting) {
+      stopGreeting();
+      setMood("idle");
+    }
     if (open) return close();
     setOpen(true);
     setCalling(false);
@@ -255,7 +491,7 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
           role="dialog"
           aria-modal="false"
           aria-label="AustriaStart assistant"
-          className="assistant-panel fixed inset-0 z-[60] flex flex-col overflow-hidden bg-surface-2 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(660px,calc(100dvh-8rem))] sm:w-[420px] sm:rounded-[28px] sm:shadow-[0_30px_70px_-25px_rgba(27,29,31,0.55)]"
+          className="assistant-panel fixed inset-0 z-[60] flex flex-col overflow-hidden bg-surface-2 sm:inset-auto sm:bottom-28 sm:right-7 sm:h-[min(660px,calc(100dvh-9rem))] sm:w-[420px] sm:rounded-[28px] sm:shadow-[0_30px_70px_-25px_rgba(27,29,31,0.55)]"
         >
           {view === "welcome" ? (
             <div className="assistant-welcome flex flex-1 flex-col overflow-y-auto">
@@ -521,12 +757,23 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
       )}
 
       <div
-        className={`fixed bottom-4 right-4 z-[55] flex items-end gap-3 sm:bottom-6 sm:right-6 ${open ? "max-sm:hidden" : ""}`}
+        ref={dockRef}
+        data-antic={antic}
+        className={`assistant-dock fixed flex items-end gap-3 ${greeting ? "is-greeting" : ""} ${antic === "running" ? "is-running z-[80]" : antic === "dragged" ? "is-dragged z-[80]" : "z-[55]"} ${open ? "max-sm:hidden" : ""}`}
+        style={{ transform: offset.x || offset.y ? `translate(${offset.x}px, ${offset.y}px)` : undefined }}
         onPointerLeave={onLauncherLeave}
       >
-        {bubble && !open && (
-          <div className="assistant-bubble relative mb-3 rounded-2xl rounded-br-sm bg-surface px-4 py-2.5 text-sm shadow-[0_12px_30px_-12px_rgba(27,29,31,0.45)]">
-            <button type="button" onClick={toggle} className="font-semibold">How can I help?</button>
+        {say && (
+          <div key={say} role="status" className="assistant-bubble assistant-say mb-3 rounded-2xl rounded-br-sm bg-surface px-4 py-2.5 text-sm font-semibold shadow-[0_12px_30px_-12px_rgba(27,29,31,0.45)]">
+            {say}
+          </div>
+        )}
+        {bubble && !open && !say && (
+          <div className="assistant-bubble relative mb-3 max-w-[210px] rounded-2xl rounded-br-sm bg-surface px-4 py-2.5 text-sm shadow-[0_12px_30px_-12px_rgba(27,29,31,0.45)]">
+            <button type="button" onClick={toggle} className="text-left">
+              <strong className="block">Hi there!</strong>
+              How can I help? Ask me anything.
+            </button>
             <button type="button" onClick={dismissBubble} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink" aria-label="Dismiss the greeting">
               <X size={12} aria-hidden />
             </button>
@@ -536,17 +783,21 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
         <button
           ref={launcherRef}
           type="button"
-          onClick={toggle}
+          onClick={onLauncherClick}
+          onPointerDown={onLauncherPointerDown}
+          onPointerMove={onLauncherPointerMove}
+          onPointerUp={onLauncherPointerUp}
+          onPointerCancel={onLauncherPointerUp}
           onPointerEnter={onLauncherEnter}
           onFocus={() => mood === "sleepy" && wakeUp()}
           onTouchStart={() => mood === "sleepy" && wakeUp()}
           aria-expanded={open}
           aria-controls="assistant-panel"
           aria-label={open ? "Close the assistant" : "Open the assistant"}
-          className={`assistant-launcher rounded-[18px] ${face === "talking" ? "assistant-bounce" : ""} ${face === "startled" ? "assistant-startle" : ""}`}
+          className={`assistant-launcher rounded-[18px] ${face === "talking" ? "assistant-bounce" : ""} ${face === "startled" ? "assistant-startle" : ""} ${face === "angry" || face === "hurt" ? "assistant-shake" : ""}`}
           data-mood={face}
         >
-          <Mascot mood={face} size={58} zzz />
+          <Mascot mood={face} size={LAUNCHER_SIZE} zzz fx />
         </button>
         </span>
       </div>

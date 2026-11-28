@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { DEMO_MODE } from "@/lib/config";
+import { DEMO_ADMIN_LOGIN, DEMO_MODE } from "@/lib/config";
 import { demoLogin } from "@/app/actions/auth";
 import { Container, DemoBanner, btn } from "@/components/ui";
 import { LoginForm } from "./login-form";
@@ -40,13 +40,15 @@ export default async function LoginPage(props: PageProps<"/login">) {
             <p className="mt-1 text-sm text-muted">Recently arrived, temporary protection, first semester — sees Ukraine-specific tasks.</p>
             <button className={`${btn.secondary} mt-4`}>Enter as demo Ukrainian student</button>
           </form>
+          {DEMO_ADMIN_LOGIN && (
           <form action={demoLogin} className="rounded-3xl border border-line bg-surface p-6">
             <input type="hidden" name="role" value="admin" />
             <p className="font-semibold">Demo administrator</p>
             <p className="mt-1 text-sm text-muted">Review detected source changes, approve updates, manage content and sources.</p>
             <button className={`${btn.secondary} mt-4`}>Enter as demo admin</button>
           </form>
-          {sp.error === "demo-missing" && <p className="text-sm text-danger">Demo accounts are not seeded. Run <code>npm run db:seed</code>.</p>}
+          )}
+          {sp.error === "demo-missing" && <p className="text-sm text-danger">Demo accounts are missing in this database. Stop the server, run <code>npm run setup</code>, start it again and refresh this page.</p>}
         </div>
       )}
     </Container>

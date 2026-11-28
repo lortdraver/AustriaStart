@@ -1,6 +1,6 @@
 // AustriaStart data model.
-// SQLite for local development / hackathon demo. Switch `provider` to "postgresql"
-// (e.g. Neon) for deployment — see docs/DEPLOYMENT.md.
+// SQLite for local development, PostgreSQL (e.g. Neon) in production. The provider below is set
+// from DATABASE_URL by scripts/prisma-provider.mjs before generate/push (npm scripts run it).
 // List/object fields are stored as JSON strings (portable across SQLite/Postgres);
 // see src/lib/json.ts for typed helpers.
 

@@ -39,12 +39,12 @@ export async function GuideView({ guide, backHref, backLabel }: { guide: Guide; 
 
   return (
     <article>
-      <header className="border-b border-line bg-surface">
+      <header className={`section-banner tone-${guide.category === "UKRAINE" ? "ukraine" : "arrival"}`}>
         <Container className="py-10 sm:py-12">
           <Link href={backHref} className="text-sm font-semibold text-muted hover:text-ink">
             ← {backLabel}
           </Link>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-accent">{CATEGORY_LABEL[guide.category] ?? guide.category}</p>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] tone-eyebrow">{CATEGORY_LABEL[guide.category] ?? guide.category}</p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl">{guide.title}</h1>
           <p className="prose-text mt-4 text-lg text-muted">{guide.summary}</p>
           <div className="mt-5 flex flex-wrap gap-2">

@@ -369,3 +369,246 @@ button.assistant-card:hover { box-shadow: 0 10px 26px -12px rgba(27, 29, 31, 0.4
 /* The question box shows focus on its pill (focus-within ring), not on the bare textarea. */
 #assistant-widget-input:focus-visible { outline: none; }
 .assistant-panel form:focus-within { box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 45%, transparent); }
+
+/* ── Section colours ──────────────────────────────────────────────────────────
+   Each main section has its own hue. All five use the SAME lightness and chroma (only the
+   hue changes), so they read as one family: a soft tinted banner, a slightly stronger
+   accent stripe, and a deeper "ink" for small coloured text (eyebrows, active nav).
+   Body text on banners stays neutral (--ink / --muted) for AA contrast.
+   After Arrival = brand coral (hue 25, the logo red) · Documents = indigo (275)
+   Benefits = sage green (160) · Useful Places = teal (195)
+   For Ukrainians = flag blue (255) fading into flag yellow (95). */
+.tone-arrival { --tone-h: 25; }
+.tone-documents { --tone-h: 275; }
+.tone-benefits { --tone-h: 160; }
+.tone-places { --tone-h: 195; }
+.tone-ukraine { --tone-h: 255; --tone-h2: 95; }
+.tone-arrival,
+.tone-documents,
+.tone-benefits,
+.tone-places,
+.tone-ukraine {
+  --tone-soft: light-dark(oklch(0.958 0.026 var(--tone-h)), oklch(0.245 0.03 var(--tone-h)));
+  --tone-soft-2: light-dark(oklch(0.93 0.045 var(--tone-h)), oklch(0.285 0.045 var(--tone-h)));
+  --tone: light-dark(oklch(0.64 0.12 var(--tone-h)), oklch(0.7 0.11 var(--tone-h)));
+  --tone-ink: light-dark(oklch(0.46 0.11 var(--tone-h)), oklch(0.83 0.09 var(--tone-h)));
+}
+.tone-ukraine {
+  --tone-soft-2: light-dark(oklch(0.955 0.06 var(--tone-h2)), oklch(0.28 0.045 var(--tone-h2)));
+  --tone: light-dark(oklch(0.52 0.15 255), oklch(0.66 0.13 255)); /* softened #0057B7 */
+  --tone-2: light-dark(oklch(0.86 0.15 95), oklch(0.82 0.13 95)); /* softened #FFD700 */
+}
+.section-banner {
+  background: linear-gradient(118deg, var(--tone-soft) 0%, var(--tone-soft) 35%, var(--tone-soft-2) 100%);
+  box-shadow: inset 0 -3px 0 var(--tone);
+}
+.section-banner.tone-ukraine {
+  /* Flag stripe: blue over yellow along the bottom edge. */
+  box-shadow: inset 0 -3px 0 var(--tone-2), inset 0 -6px 0 var(--tone);
+}
+.tone-eyebrow { color: var(--tone-ink); }
+
+/* Main navigation: the current section gets its colour as an underline. */
+.nav-tone { position: relative; }
+.nav-tone[aria-current="page"] { color: var(--ink); }
+.nav-tone[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+.nav-tone.tone-ukraine[aria-current="page"]::after { background: linear-gradient(90deg, var(--tone) 50%, var(--tone-2) 50%); }
+.nav-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--tone); flex: none; }
+.nav-dot.tone-ukraine { background: linear-gradient(var(--tone) 50%, var(--tone-2) 50%); }
+/* Launcher dock: equal distance from the right and bottom edges (plus safe-area insets).
+   Antics move it with a transform only, so the page layout never changes. */
+.assistant-dock {
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transition: transform 380ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+@media (min-width: 640px) {
+  .assistant-dock {
+    right: calc(28px + env(safe-area-inset-right, 0px));
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+}
+.assistant-dock.is-running { transition: transform 820ms cubic-bezier(0.45, 0, 0.25, 1); }
+.assistant-dock.is-running .assistant-launcher svg.mascot { animation: mascot-run 260ms ease-in-out infinite; }
+.assistant-dock.is-dragged { transition: none; }
+.assistant-dock.is-dragged .assistant-launcher { cursor: grabbing; }
+.assistant-dock.is-dragged .assistant-launcher svg.mascot { animation: mascot-dangle 900ms ease-in-out infinite; transform-origin: 50% 0%; }
+.assistant-launcher { touch-action: none; }
+@keyframes mascot-run {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-5px) rotate(6deg); }
+}
+@keyframes mascot-dangle {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+.assistant-shake { animation: assistant-shake 380ms ease-in-out 2; }
+@keyframes assistant-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-3px) rotate(-3deg); }
+  40% { transform: translateX(3px) rotate(3deg); }
+  60% { transform: translateX(-2px) rotate(-2deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
+}
+.mascot-brow { transition: d 220ms ease; }
+
+/* Mood effects around the tile: a layer twice the tile's size, centred on it, never clickable. */
+.mascot-fx {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mascot-fx .fx-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.mascot-fx .fx-mark { font: 800 13px/1 var(--font-sans), system-ui, sans-serif; fill: var(--accent); }
+.mascot-fx .fx-small { font-size: 9px; }
+.mascot-fx .fx-anger { stroke: var(--danger); stroke-width: 1.8; }
+.mascot-fx .fx-waves { stroke: var(--accent); }
+.mascot-fx .fx-sparkle { fill: var(--warn); }
+.mascot-fx .fx-heart { fill: var(--accent); }
+.mascot-fx .fx-thought circle { fill: var(--surface); stroke: var(--ink); stroke-width: 1; }
+.mascot-fx .fx-steam circle { fill: var(--muted); opacity: 0.6; }
+.mascot-fx .fx-stars path { fill: var(--warn); stroke: var(--ink); stroke-width: 0.5; }
+.mascot-fx .fx-confetti * { fill: var(--accent); }
+.mascot-fx .fx-confetti .fx-alt { fill: var(--warn); }
+
+.fx-pop { animation: fx-pop 420ms cubic-bezier(0.3, 1.8, 0.5, 1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.fx-burst { animation: fx-burst 520ms ease-out both; }
+.fx-dash { animation: fx-dash 260ms linear infinite; }
+.fx-sparkle { animation: fx-twinkle 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.fx-s2 { animation-delay: 0.35s; }
+.fx-s3 { animation-delay: 0.7s; }
+.fx-heart { animation: fx-float 1.8s ease-out both; transform-box: fill-box; transform-origin: center; }
+.fx-confetti > * { animation: fx-confetti 1.2s ease-out both; transform-box: fill-box; transform-origin: center; }
+.fx-confetti > :nth-child(2n) { animation-delay: 0.1s; }
+.fx-thought circle { animation: fx-dot 1.2s ease-in-out infinite; }
+.fx-thought circle:nth-child(2) { animation-delay: 0.2s; }
+.fx-thought circle:nth-child(3) { animation-delay: 0.4s; }
+.fx-question text { animation: fx-wobble 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.fx-question text:nth-child(2) { animation-delay: 0.4s; }
+.fx-waves { animation: fx-wave 1.3s ease-out infinite; }
+.fx-anger { animation: fx-throb 600ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.fx-steam circle { animation: fx-steam 1.1s ease-out infinite; }
+.fx-steam circle:nth-child(2) { animation-delay: 0.35s; }
+.fx-stars { animation: fx-spin 1.6s linear infinite; transform-origin: 20px 4px; }
+@keyframes fx-pop {
+  from { opacity: 0; transform: scale(0.2) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-burst {
+  0% { opacity: 0; stroke-dasharray: 0 12; }
+  40% { opacity: 1; }
+  100% { opacity: 0.9; stroke-dasharray: 12 0; }
+}
+@keyframes fx-dash {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(6px); opacity: 0.2; }
+}
+@keyframes fx-twinkle {
+  0%, 100% { transform: scale(0.5); opacity: 0.4; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+@keyframes fx-float {
+  0% { opacity: 0; transform: translateY(4px) scale(0.5); }
+  30% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.9); }
+}
+@keyframes fx-confetti {
+  0% { opacity: 0; transform: translateY(8px) rotate(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px) rotate(160deg); }
+}
+@keyframes fx-dot {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-1.5px); }
+}
+@keyframes fx-wobble {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes fx-wave {
+  0% { opacity: 0.2; }
+  50% { opacity: 1; }
+  100% { opacity: 0.2; }
+}
+@keyframes fx-throb {
+  0%, 100% { transform: scale(0.85); }
+  50% { transform: scale(1.15); }
+}
+@keyframes fx-steam {
+  from { opacity: 0.7; transform: translate(0, 0); }
+  to { opacity: 0; transform: translate(-4px, -7px); }
+}
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .assistant-dock,
+  .assistant-dock.is-running { transition: none; }
+  .assistant-dock .assistant-launcher svg.mascot,
+  .assistant-shake,
+  .mascot-fx * { animation: none !important; }
+}
+
+/* Page-load greeting (3.9s, GREET_MS in assistant-widget.tsx): hop up from below with squash and
+   stretch, look left and right, notice the visitor, two happy hops with a tilt, a sway, a wink. */
+.assistant-dock.is-greeting .assistant-glow .assistant-launcher svg.mascot {
+  animation: mascot-greet 3.4s linear both;
+  transform-origin: 50% 100%;
+}
+.assistant-dock.is-greeting .mascot-eye { animation: mascot-look 3.4s ease-in-out; }
+.assistant-dock.is-greeting .mascot-eye-r { animation: mascot-look 3.4s ease-in-out, mascot-wink 420ms 3.4s ease-in-out; }
+@keyframes mascot-greet {
+  0% { transform: translateY(60px) scale(0.4, 0.2); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  10% { transform: translateY(-14px) scale(0.9, 1.12); opacity: 1; animation-timing-function: ease-in; }
+  16% { transform: translateY(0) scale(1.1, 0.88); animation-timing-function: ease-out; }
+  20.6% { transform: none; }
+  52.9% { transform: none; animation-timing-function: ease-out; }
+  58% { transform: translateY(-16px) rotate(-8deg) scale(0.94, 1.08); animation-timing-function: ease-in; }
+  65% { transform: translateY(0) scale(1.08, 0.92); animation-timing-function: ease-out; }
+  72% { transform: translateY(-16px) rotate(8deg) scale(0.94, 1.08); animation-timing-function: ease-in; }
+  79% { transform: translateY(0) scale(1.08, 0.92); animation-timing-function: ease-in-out; }
+  85% { transform: rotate(-6deg); }
+  91% { transform: rotate(6deg); }
+  96% { transform: rotate(-2deg); }
+  100% { transform: none; }
+}
+@keyframes mascot-look {
+  0%, 20.6% { transform: translateX(0); }
+  29%, 33% { transform: translateX(-1.9px); }
+  40%, 44% { transform: translateX(1.9px); }
+  47%, 100% { transform: translateX(0); }
+}
+@keyframes mascot-wink {
+  0%, 100% { transform: scaleY(1); }
+  40%, 60% { transform: scaleY(0.08); }
+}
+.mascot-fx .fx-ring { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.fx-ring { animation: fx-ring 900ms ease-out both; transform-box: fill-box; transform-origin: center; }
+.fx-pop1, .fx-pop2, .fx-pop3, .fx-pop4 { animation: fx-pop-spark 900ms ease-out both; transform-box: fill-box; transform-origin: center; }
+.fx-pop2 { animation-delay: 80ms; }
+.fx-pop3 { animation-delay: 160ms; }
+.fx-pop4 { animation-delay: 240ms; }
+@keyframes fx-ring {
+  0% { opacity: 0.9; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes fx-pop-spark {
+  0% { opacity: 0; transform: scale(0.2); }
+  40% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0.9; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-dock.is-greeting .assistant-glow .assistant-launcher svg.mascot,
+  .assistant-dock.is-greeting .mascot-eye { animation: none; }
+}

@@ -7,14 +7,43 @@ const dock = (page: Page) => page.locator(".assistant-dock");
 const panel = (page: Page) => page.getByRole("dialog", { name: "AustriaStart assistant" });
 
 async function home(page: Page) {
-  // No greeting bubble: it would widen the dock and race with the speech bubbles.
-  await page.addInitScript(() => sessionStorage.setItem("as-assistant-bubble-dismissed", "1"));
   await page.goto("/guides");
   await expect(launcher(page)).toBeVisible();
 }
 
 /** A real pointer click (detail 1) without moving the mouse first, so the sulking dodge doesn't trigger. */
 const poke = (page: Page) => launcher(page).evaluate((el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })));
+
+test("every page load plays the greeting: hop, look around, happy, bubble, then idle", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/guides");
+  await page.clock.runFor(100);
+  await expect(dock(page)).toHaveClass(/is-greeting/);
+  await expect(launcher(page)).toHaveAttribute("data-mood", "greeting");
+  await page.clock.runFor(1_600);
+  await expect(launcher(page)).toHaveAttribute("data-mood", "greeted");
+  await expect(launcher(page).locator(".fx-ring")).toHaveCount(1);
+  await page.clock.runFor(500);
+  const bubble = page.getByRole("button", { name: "Hi there! How can I help? Ask me anything." });
+  await expect(bubble).toBeVisible();
+  await page.clock.runFor(2_000);
+  await expect(dock(page)).not.toHaveClass(/is-greeting/);
+  await page.clock.runFor(7_000);
+  await expect(bubble).toHaveCount(0);
+  await expect(launcher(page)).toHaveAttribute("data-mood", "idle");
+  // A reload greets again.
+  await page.reload();
+  await page.clock.runFor(2_200);
+  await expect(bubble).toBeVisible();
+});
+
+test("clicking during the greeting opens the chat straight away", async ({ page }) => {
+  await page.goto("/guides");
+  await expect(dock(page)).toHaveClass(/is-greeting/);
+  await launcher(page).click();
+  await expect(panel(page)).toBeVisible();
+  await expect(dock(page)).not.toHaveClass(/is-greeting/);
+});
 
 test("launcher is bigger and sits the same distance from the right and bottom edges", async ({ page }) => {
   await home(page);

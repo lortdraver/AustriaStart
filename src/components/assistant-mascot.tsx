@@ -21,7 +21,10 @@ export type Mood =
   | "angry"
   | "hurt"
   | "offended"
-  | "running";
+  | "running"
+  // Page-load greeting: wide eyes looking around, then "greeted" (happy squint, ring, sparkles).
+  | "greeting"
+  | "greeted";
 
 /** brow: the tile colour cuts the eye's top at an angle (frowning); 1 = inner corner low. */
 type EyeShape = { dx: number; dy: number; rx: number; ry: number; cover: number; tilt: number; brow?: number };
@@ -82,6 +85,14 @@ const EYES: Record<Mood, [EyeShape, EyeShape]> = {
     { dx: 0, dy: 0, rx: 3, ry: 1, cover: 0, tilt: 0 },
   ],
   // Woken up suddenly: eyes pop wide open as round, full ovals.
+  greeting: [
+    { dx: 0, dy: -0.6, rx: 3.6, ry: 4.6, cover: 0, tilt: 0 },
+    { dx: 0, dy: -0.6, rx: 3.6, ry: 4.6, cover: 0, tilt: 0 },
+  ],
+  greeted: [
+    { dx: 0, dy: 0, rx: 3.3, ry: 4, cover: 1, tilt: 0 },
+    { dx: 0, dy: 0, rx: 3.3, ry: 4, cover: 1, tilt: 0 },
+  ],
   startled: [
     { dx: 0, dy: -1, rx: 3.9, ry: 4.6, cover: 0, tilt: 0 },
     { dx: 0, dy: -1, rx: 3.9, ry: 4.6, cover: 0, tilt: 0 },
@@ -103,7 +114,7 @@ function Eye({ cx, shape: raw, look, blink, id, side }: { cx: number; shape: Eye
   const eyeStyle: CSSProperties = { cx: x, cy: y, rx: shape.rx, ry: shape.ry } as CSSProperties;
   const coverStyle: CSSProperties = { cx: x, cy: coverY, rx: shape.rx * 1.25, ry: shape.ry * 0.95 } as CSSProperties;
   return (
-    <g className="mascot-eye" style={{ transform: `rotate(${shape.tilt}deg) scaleY(${blink ? 0.1 : 1})`, transformOrigin: `${x}px ${y}px` }}>
+    <g className={`mascot-eye mascot-eye-${side === -1 ? "l" : "r"}`} style={{ transform: `rotate(${shape.tilt}deg) scaleY(${blink ? 0.1 : 1})`, transformOrigin: `${x}px ${y}px` }}>
       <clipPath id={id}>
         <ellipse style={eyeStyle} />
       </clipPath>
@@ -211,6 +222,17 @@ function MoodFx({ mood }: { mood: Mood }) {
               <circle cx="-8" cy="-7" r="1.7" />
             </g>
           )}
+        </>
+      );
+      break;
+    case "greeted":
+      body = (
+        <>
+          <rect className="fx-ring" x="-2" y="-2" width="44" height="44" rx="11" />
+          <path className="fx-sparkle fx-pop1" d={`M -8 4 ${SPARKLE}`} />
+          <path className="fx-sparkle fx-pop2" d={`M 47 2 ${SPARKLE}`} />
+          <path className="fx-sparkle fx-pop3" d={`M -6 34 ${SPARKLE}`} />
+          <path className="fx-sparkle fx-pop4" d={`M 46 34 ${SPARKLE}`} />
         </>
       );
       break;

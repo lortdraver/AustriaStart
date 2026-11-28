@@ -559,3 +559,56 @@ button.assistant-card:hover { box-shadow: 0 10px 26px -12px rgba(27, 29, 31, 0.4
   .assistant-shake,
   .mascot-fx * { animation: none !important; }
 }
+
+/* Page-load greeting (3.9s, GREET_MS in assistant-widget.tsx): hop up from below with squash and
+   stretch, look left and right, notice the visitor, two happy hops with a tilt, a sway, a wink. */
+.assistant-dock.is-greeting .assistant-glow .assistant-launcher svg.mascot {
+  animation: mascot-greet 3.4s linear both;
+  transform-origin: 50% 100%;
+}
+.assistant-dock.is-greeting .mascot-eye { animation: mascot-look 3.4s ease-in-out; }
+.assistant-dock.is-greeting .mascot-eye-r { animation: mascot-look 3.4s ease-in-out, mascot-wink 420ms 3.4s ease-in-out; }
+@keyframes mascot-greet {
+  0% { transform: translateY(60px) scale(0.4, 0.2); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  10% { transform: translateY(-14px) scale(0.9, 1.12); opacity: 1; animation-timing-function: ease-in; }
+  16% { transform: translateY(0) scale(1.1, 0.88); animation-timing-function: ease-out; }
+  20.6% { transform: none; }
+  52.9% { transform: none; animation-timing-function: ease-out; }
+  58% { transform: translateY(-16px) rotate(-8deg) scale(0.94, 1.08); animation-timing-function: ease-in; }
+  65% { transform: translateY(0) scale(1.08, 0.92); animation-timing-function: ease-out; }
+  72% { transform: translateY(-16px) rotate(8deg) scale(0.94, 1.08); animation-timing-function: ease-in; }
+  79% { transform: translateY(0) scale(1.08, 0.92); animation-timing-function: ease-in-out; }
+  85% { transform: rotate(-6deg); }
+  91% { transform: rotate(6deg); }
+  96% { transform: rotate(-2deg); }
+  100% { transform: none; }
+}
+@keyframes mascot-look {
+  0%, 20.6% { transform: translateX(0); }
+  29%, 33% { transform: translateX(-1.9px); }
+  40%, 44% { transform: translateX(1.9px); }
+  47%, 100% { transform: translateX(0); }
+}
+@keyframes mascot-wink {
+  0%, 100% { transform: scaleY(1); }
+  40%, 60% { transform: scaleY(0.08); }
+}
+.mascot-fx .fx-ring { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.fx-ring { animation: fx-ring 900ms ease-out both; transform-box: fill-box; transform-origin: center; }
+.fx-pop1, .fx-pop2, .fx-pop3, .fx-pop4 { animation: fx-pop-spark 900ms ease-out both; transform-box: fill-box; transform-origin: center; }
+.fx-pop2 { animation-delay: 80ms; }
+.fx-pop3 { animation-delay: 160ms; }
+.fx-pop4 { animation-delay: 240ms; }
+@keyframes fx-ring {
+  0% { opacity: 0.9; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes fx-pop-spark {
+  0% { opacity: 0; transform: scale(0.2); }
+  40% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0.9; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-dock.is-greeting .assistant-glow .assistant-launcher svg.mascot,
+  .assistant-dock.is-greeting .mascot-eye { animation: none; }
+}

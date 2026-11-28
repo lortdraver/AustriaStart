@@ -18,10 +18,13 @@ type Access = "ok" | "signin" | "verify";
 type View = "welcome" | "chat";
 
 const SUGGESTIONS = ["What should I do in my first week in Klagenfurt?", "How do I renew my residence permit?", "Can I get a tax refund from my part-time job?"];
-const BUBBLE_KEY = "as-assistant-bubble-dismissed";
 const OPENED_KEY = "as-assistant-opened";
 const SLEEP_AFTER_MS = 60_000;
 const LAUNCHER_SIZE = 68;
+/** Length of the page-load greeting animation (keep in sync with .is-greeting in globals.css). */
+const GREET_MS = 3900;
+/** How long the "Hi there!" bubble stays after the greeting. */
+const GREET_BUBBLE_MS = 7000;
 /** Clicks closer together than this are pokes (click-spam), not requests for the chat. */
 const POKE_GAP_MS = 600;
 const RUN_HOPS = 5;
@@ -73,26 +76,51 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
     moodTimer.current = setTimeout(() => setMood("idle"), ms);
   }, []);
 
-  // Starts happy (the greeting face), then idles.
+  /**
+   * Greeting on every page load (full load or reload, not client-side navigation): hops up from
+   * below, looks around with wide eyes, notices the visitor (happy squint, ring, sparkles), two
+   * happy hops and a sway, the "Hi there!" bubble, then a wink. The body moves via CSS
+   * (.is-greeting, GREET_MS long); this effect only switches the face and the bubble.
+   * Reduced motion: just the happy face and the bubble.
+   */
+  const [greeting, setGreeting] = useState(false);
+  const greetTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stopGreeting = useCallback(() => {
+    greetTimers.current.forEach(clearTimeout);
+    greetTimers.current = [];
+    setGreeting(false);
+  }, []);
   useEffect(() => {
-    moodTimer.current = setTimeout(() => setMood("idle"), 2500);
+    const at = (ms: number, fn: () => void) => greetTimers.current.push(setTimeout(fn, ms));
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) {
+      at(0, () => setMood("happy"));
+      at(400, () => setBubble(true));
+      at(2500, () => setMood((m) => (m === "happy" ? "idle" : m)));
+    } else {
+      at(0, () => {
+        setGreeting(true);
+        setMood("greeting");
+      });
+      at(1600, () => setMood("greeted"));
+      at(2100, () => setBubble(true));
+      at(GREET_MS, () => {
+        setGreeting(false);
+        setMood((m) => (m === "greeted" ? "happy" : m));
+      });
+      at(GREET_MS + 1800, () => setMood((m) => (m === "happy" ? "idle" : m)));
+    }
+    at(2100 + GREET_BUBBLE_MS, () => setBubble(false));
+    const timers = greetTimers.current;
+    return () => timers.forEach(clearTimeout);
   }, []);
 
+  // Attention cue (glow, ripple) once the greeting is over, until the chat is opened once.
   useEffect(() => {
     if (sessionStorage.getItem(OPENED_KEY)) return;
-    const t = setTimeout(() => setCalling(true), 1200);
+    const t = setTimeout(() => setCalling(true), GREET_MS + 200);
     return () => clearTimeout(t);
   }, []);
-
-  // "How can I help?" bubble after a few seconds, unless dismissed in this session.
-  useEffect(() => {
-    if (sessionStorage.getItem(BUBBLE_KEY)) return;
-    const t = setTimeout(() => {
-      setBubble(true);
-      flash("happy", 2000);
-    }, 3000);
-    return () => clearTimeout(t);
-  }, [flash]);
 
   // Falls asleep after a minute without interaction. Activity elsewhere on the page only resets
   // the countdown: once asleep, it sleeps until someone hovers, focuses or taps it (wakeUp).
@@ -237,6 +265,7 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
     };
   };
   const startDrag = () => {
+    stopGreeting();
     clearAntics();
     setAntic("dragged");
     holdMood("angry");
@@ -372,13 +401,14 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
 
   if (pathname?.startsWith("/assistant")) return null;
 
-  const dismissBubble = () => {
-    setBubble(false);
-    sessionStorage.setItem(BUBBLE_KEY, "1");
-  };
+  const dismissBubble = () => setBubble(false);
 
   const toggle = () => {
     dismissBubble();
+    if (greeting) {
+      stopGreeting();
+      setMood("idle");
+    }
     if (open) return close();
     setOpen(true);
     setCalling(false);
@@ -729,7 +759,7 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
       <div
         ref={dockRef}
         data-antic={antic}
-        className={`assistant-dock fixed flex items-end gap-3 ${antic === "running" ? "is-running z-[80]" : antic === "dragged" ? "is-dragged z-[80]" : "z-[55]"} ${open ? "max-sm:hidden" : ""}`}
+        className={`assistant-dock fixed flex items-end gap-3 ${greeting ? "is-greeting" : ""} ${antic === "running" ? "is-running z-[80]" : antic === "dragged" ? "is-dragged z-[80]" : "z-[55]"} ${open ? "max-sm:hidden" : ""}`}
         style={{ transform: offset.x || offset.y ? `translate(${offset.x}px, ${offset.y}px)` : undefined }}
         onPointerLeave={onLauncherLeave}
       >
@@ -739,8 +769,11 @@ export function AssistantWidget({ access, aiLabel, isDemo }: { access: Access; a
           </div>
         )}
         {bubble && !open && !say && (
-          <div className="assistant-bubble relative mb-3 rounded-2xl rounded-br-sm bg-surface px-4 py-2.5 text-sm shadow-[0_12px_30px_-12px_rgba(27,29,31,0.45)]">
-            <button type="button" onClick={toggle} className="font-semibold">How can I help?</button>
+          <div className="assistant-bubble relative mb-3 max-w-[210px] rounded-2xl rounded-br-sm bg-surface px-4 py-2.5 text-sm shadow-[0_12px_30px_-12px_rgba(27,29,31,0.45)]">
+            <button type="button" onClick={toggle} className="text-left">
+              <strong className="block">Hi there!</strong>
+              How can I help? Ask me anything.
+            </button>
             <button type="button" onClick={dismissBubble} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border border-line bg-surface text-muted hover:text-ink" aria-label="Dismiss the greeting">
               <X size={12} aria-hidden />
             </button>

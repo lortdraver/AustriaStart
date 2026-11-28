@@ -4,15 +4,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { Container, btn } from "./ui";
 import { ThemeSelect } from "./theme-select";
 import { AssistantWidget } from "./assistant-widget";
+import { MainNav } from "./main-nav";
 import { aiProviderLabel } from "@/lib/config";
 
-const NAV = [
-  { href: "/guides", label: "After Arrival" },
-  { href: "/documents", label: "Documents" },
-  { href: "/benefits", label: "Benefits" },
-  { href: "/ukraine", label: "For Ukrainians" },
-  { href: "/places", label: "Useful Places" },
-];
 
 export function Logo() {
   return (
@@ -37,11 +31,7 @@ export async function SiteHeader() {
       <Container className="flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
-              {n.label}
-            </Link>
-          ))}
+          <MainNav variant="bar" />
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <ThemeSelect />
@@ -74,11 +64,7 @@ export async function SiteHeader() {
               <Menu size={20} aria-hidden />
             </summary>
             <nav aria-label="Mobile" className="absolute right-0 mt-2 w-60 rounded-2xl border border-line bg-surface p-2 shadow-lg">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-surface-2">
-                  {n.label}
-                </Link>
-              ))}
+              <MainNav variant="menu" />
               <Link href="/search" className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-surface-2">
                 Search
               </Link>

@@ -369,3 +369,58 @@ button.assistant-card:hover { box-shadow: 0 10px 26px -12px rgba(27, 29, 31, 0.4
 /* The question box shows focus on its pill (focus-within ring), not on the bare textarea. */
 #assistant-widget-input:focus-visible { outline: none; }
 .assistant-panel form:focus-within { box-shadow: 0 0 0 3px color-mix(in oklab, var(--focus) 45%, transparent); }
+
+/* ── Section colours ──────────────────────────────────────────────────────────
+   Each main section has its own hue. All five use the SAME lightness and chroma (only the
+   hue changes), so they read as one family: a soft tinted banner, a slightly stronger
+   accent stripe, and a deeper "ink" for small coloured text (eyebrows, active nav).
+   Body text on banners stays neutral (--ink / --muted) for AA contrast.
+   After Arrival = brand coral (hue 25, the logo red) · Documents = indigo (275)
+   Benefits = sage green (160) · Useful Places = teal (195)
+   For Ukrainians = flag blue (255) fading into flag yellow (95). */
+.tone-arrival { --tone-h: 25; }
+.tone-documents { --tone-h: 275; }
+.tone-benefits { --tone-h: 160; }
+.tone-places { --tone-h: 195; }
+.tone-ukraine { --tone-h: 255; --tone-h2: 95; }
+.tone-arrival,
+.tone-documents,
+.tone-benefits,
+.tone-places,
+.tone-ukraine {
+  --tone-soft: light-dark(oklch(0.958 0.026 var(--tone-h)), oklch(0.245 0.03 var(--tone-h)));
+  --tone-soft-2: light-dark(oklch(0.93 0.045 var(--tone-h)), oklch(0.285 0.045 var(--tone-h)));
+  --tone: light-dark(oklch(0.64 0.12 var(--tone-h)), oklch(0.7 0.11 var(--tone-h)));
+  --tone-ink: light-dark(oklch(0.46 0.11 var(--tone-h)), oklch(0.83 0.09 var(--tone-h)));
+}
+.tone-ukraine {
+  --tone-soft-2: light-dark(oklch(0.955 0.06 var(--tone-h2)), oklch(0.28 0.045 var(--tone-h2)));
+  --tone: light-dark(oklch(0.52 0.15 255), oklch(0.66 0.13 255)); /* softened #0057B7 */
+  --tone-2: light-dark(oklch(0.86 0.15 95), oklch(0.82 0.13 95)); /* softened #FFD700 */
+}
+.section-banner {
+  background: linear-gradient(118deg, var(--tone-soft) 0%, var(--tone-soft) 35%, var(--tone-soft-2) 100%);
+  box-shadow: inset 0 -3px 0 var(--tone);
+}
+.section-banner.tone-ukraine {
+  /* Flag stripe: blue over yellow along the bottom edge. */
+  box-shadow: inset 0 -3px 0 var(--tone-2), inset 0 -6px 0 var(--tone);
+}
+.tone-eyebrow { color: var(--tone-ink); }
+
+/* Main navigation: the current section gets its colour as an underline. */
+.nav-tone { position: relative; }
+.nav-tone[aria-current="page"] { color: var(--ink); }
+.nav-tone[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tone);
+}
+.nav-tone.tone-ukraine[aria-current="page"]::after { background: linear-gradient(90deg, var(--tone) 50%, var(--tone-2) 50%); }
+.nav-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--tone); flex: none; }
+.nav-dot.tone-ukraine { background: linear-gradient(var(--tone) 50%, var(--tone-2) 50%); }

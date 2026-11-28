@@ -40,7 +40,7 @@ export default async function UkrainePage() {
 
   return (
     <>
-      <header className="border-b border-line bg-[linear-gradient(112deg,var(--surface)_18%,var(--paper)_100%)]">
+      <header className="section-banner tone-ukraine">
         <Container className="py-8 sm:py-12">
           <div className="mb-4 flex items-center divide-x divide-line" lang="uk">
             <div className="flex items-center gap-2 pr-3.5">
@@ -74,7 +74,7 @@ export default async function UkrainePage() {
               />
             </div>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-legal">For Ukrainians · <span lang="uk">Для українців</span></p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] tone-eyebrow">For Ukrainians · <span lang="uk">Для українців</span></p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl">Support and procedures for people from Ukraine in Austria</h1>
           <p lang="uk" className="prose-text mt-3 text-lg font-medium">Підтримка та процедури для українців в Австрії</p>
           <p className="prose-text mt-4 text-muted">

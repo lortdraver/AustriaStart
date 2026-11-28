@@ -36,10 +36,10 @@ export default async function DocumentPage(props: PageProps<"/documents/[slug]">
 
   return (
     <article>
-      <header className="border-b border-line bg-surface">
+      <header className="section-banner tone-documents">
         <Container className="py-10">
           <Link href="/documents" className="text-sm font-semibold text-muted hover:text-ink">← Documents database</Link>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-accent">Document</p>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.14em] tone-eyebrow">Document</p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-4xl">{d.name}</h1>
           <p className="prose-text mt-4 text-lg text-muted">{d.whatItIs}</p>
         </Container>

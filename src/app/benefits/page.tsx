@@ -22,9 +22,9 @@ export default async function BenefitsPage() {
 
   return (
     <>
-      <header className="border-b border-line bg-recommend-soft">
+      <header className="section-banner tone-benefits">
         <Container className="py-12 sm:py-16">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-recommend">Discover</p>
+          <p className="tone-eyebrow text-xs font-semibold uppercase tracking-[0.14em]">Discover</p>
           <h1 className="mt-2 max-w-3xl text-3xl font-semibold sm:text-5xl">Benefits &amp; opportunities you might be missing</h1>
           <p className="prose-text mt-4 text-lg text-ink/75">
             Tax refunds, social insurance refunds, telework allowances, grants, support funds and student discounts in Austria. We explain the conditions and link the

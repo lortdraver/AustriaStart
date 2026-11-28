@@ -46,7 +46,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
             <p className="mt-1 text-sm text-muted">Review detected source changes, approve updates, manage content and sources.</p>
             <button className={`${btn.secondary} mt-4`}>Enter as demo admin</button>
           </form>
-          {sp.error === "demo-missing" && <p className="text-sm text-danger">Demo accounts are not seeded. Run <code>npm run db:seed</code>.</p>}
+          {sp.error === "demo-missing" && <p className="text-sm text-danger">Demo accounts are missing in this database. Stop the server, run <code>npm run setup</code>, start it again and refresh this page.</p>}
         </div>
       )}
     </Container>

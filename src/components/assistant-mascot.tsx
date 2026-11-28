@@ -228,7 +228,8 @@ function MoodFx({ mood }: { mood: Mood }) {
     case "greeted":
       body = (
         <>
-          <rect className="fx-ring" x="-2" y="-2" width="44" height="44" rx="11" />
+          {/* fill="none" as an attribute too: if the stylesheet is missing, SVG would paint it black over the tile. */}
+          <rect className="fx-ring" x="-2" y="-2" width="44" height="44" rx="11" fill="none" stroke="currentColor" />
           <path className="fx-sparkle fx-pop1" d={`M -8 4 ${SPARKLE}`} />
           <path className="fx-sparkle fx-pop2" d={`M 47 2 ${SPARKLE}`} />
           <path className="fx-sparkle fx-pop3" d={`M -6 34 ${SPARKLE}`} />

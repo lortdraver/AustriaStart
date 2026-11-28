@@ -23,6 +23,9 @@ test("every page load plays the greeting: hop, look around, happy, bubble, then 
   await page.clock.runFor(1_600);
   await expect(launcher(page)).toHaveAttribute("data-mood", "greeted");
   await expect(launcher(page).locator(".fx-ring")).toHaveCount(1);
+  // Nothing may cover the tile: the ring is an outline only, the body stays logo red.
+  expect(await launcher(page).locator(".fx-ring").evaluate((el) => getComputedStyle(el).fill)).toBe("none");
+  expect(await launcher(page).locator(".mascot-tile").first().evaluate((el) => getComputedStyle(el).fill)).not.toMatch(/^(rgb(0, 0, 0)|none|rgba(0, 0, 0, 0))$/);
   await page.clock.runFor(500);
   const bubble = page.getByRole("button", { name: "Hi there! How can I help? Ask me anything." });
   await expect(bubble).toBeVisible();
@@ -36,6 +39,26 @@ test("every page load plays the greeting: hop, look around, happy, bubble, then 
   await page.clock.runFor(2_200);
   await expect(bubble).toBeVisible();
 });
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`the mascot is red with white eyes in the ${scheme} theme, also while greeting`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.clock.install();
+    await page.goto("/guides");
+    for (const t of [100, 1_700, 2_500]) {
+      await page.clock.runFor(t === 100 ? 100 : t - 100);
+      const fills = await launcher(page).evaluate((el) => {
+        const tile = el.querySelector(".mascot-tile")!;
+        const eye = el.querySelector(".mascot-white");
+        const covers = [...el.querySelectorAll(".mascot-fx rect, .mascot-fx circle")].filter((n) => getComputedStyle(n).fill === "rgb(0, 0, 0)");
+        return { tile: getComputedStyle(tile).fill, eye: eye ? getComputedStyle(eye).fill : "rgb(255, 255, 255)", covers: covers.length };
+      });
+      expect(fills.tile).not.toMatch(/^rgb(0, 0, 0)$|none/);
+      expect(fills.eye).toBe("rgb(255, 255, 255)");
+      expect(fills.covers).toBe(0);
+    }
+  });
+}
 
 test("clicking during the greeting opens the chat straight away", async ({ page }) => {
   await page.goto("/guides");

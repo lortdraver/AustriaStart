@@ -173,6 +173,11 @@ test("demo accounts may sign in only in demo mode", () => {
   assert.equal(demoAccountAllowed(true, false), false);
   assert.equal(demoAccountAllowed(false, false), true);
   assert.equal(demoAccountAllowed(false, true), true);
+  // The demo admin also needs DEMO_ADMIN_LOGIN; real admins are never affected.
+  assert.equal(demoAccountAllowed(true, true, "ADMIN", false), false);
+  assert.equal(demoAccountAllowed(true, true, "ADMIN", true), true);
+  assert.equal(demoAccountAllowed(true, true, "STUDENT", false), true);
+  assert.equal(demoAccountAllowed(false, false, "ADMIN", false), true);
 });
 
 test("seed creates demo accounts only with DEMO_MODE=true and never with a default password", () => {

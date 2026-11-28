@@ -8,10 +8,13 @@ export const DEMO_ACCOUNTS = {
 
 /**
  * Demo accounts share a documented password, so they may only sign in while DEMO_MODE="true".
+ * The demo admin additionally needs demoAdminLogin (DEMO_ADMIN_LOGIN, off in production), for
+ * password logins and existing sessions as well as the demo button.
  * Pure helper (no server imports) so it can be unit-tested.
  */
-export function demoAccountAllowed(isDemo: boolean, demoMode: boolean): boolean {
-  return !isDemo || demoMode;
+export function demoAccountAllowed(isDemo: boolean, demoMode: boolean, role = "STUDENT", demoAdminLogin = true): boolean {
+  if (!isDemo) return true;
+  return demoMode && (role !== "ADMIN" || demoAdminLogin);
 }
 
 /** Whether the seed may create demo accounts and DEMO DATA. */

@@ -128,7 +128,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   }
   const { user, passwordOk } = attempt.value;
   // Demo accounts share a documented password: they cannot sign in unless DEMO_MODE="true".
-  if (!user || !passwordOk || !demoAccountAllowed(user.isDemo, DEMO_MODE)) {
+  if (!user || !passwordOk || !demoAccountAllowed(user.isDemo, DEMO_MODE, user.role, DEMO_ADMIN_LOGIN)) {
     // The reserved slots stay counted as failures. Same message for unknown email and wrong password.
     return { error: "Email or password is incorrect.", values };
   }

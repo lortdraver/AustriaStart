@@ -42,7 +42,7 @@ npm run setup               # create the SQLite DB and seed research content + D
 npm run dev                 # http://localhost:3000
 ```
 
-Demo accounts (with `DEMO_MODE="true"`): use the buttons on `/login`. They sign you in as a fictional student (Sofia), a fictional Ukrainian newcomer (Olena) or a demo administrator. The demo password for direct sign-in is the `SEED_DEMO_PASSWORD` you set in `.env` (there is no default; the seed fails without it). The seed creates demo accounts only when `DEMO_MODE="true"`, and demo accounts cannot sign in while demo mode is off. The emails use the reserved `.invalid` domain.
+Demo accounts (with `DEMO_MODE="true"`): use the buttons on `/login`. They sign you in as a fictional student (Sofia), a fictional Ukrainian newcomer (Olena) or a demo administrator. The demo password for direct sign-in is the `SEED_DEMO_PASSWORD` you set in `.env` (there is no default: if it is empty the seed sets a random password, and the demo buttons still work). The seed creates demo accounts only when `DEMO_MODE="true"`, and demo accounts cannot sign in while demo mode is off. The emails use the reserved `.invalid` domain.
 
 Useful scripts:
 
@@ -69,7 +69,7 @@ Useful scripts:
 | `ANTHROPIC_MODEL` | no | Overrides the Claude model (default `claude-opus-5-5`) |
 
 > **Gemini free tier:** Google may use prompts and responses from the free tier to improve its products. Use it for the hackathon demo with **DEMO DATA only** (demo accounts, demo transcripts). Do not enter real personal data or real transcripts. For real users, use a paid tier or another provider and update the privacy notice.
-| `SEED_DEMO_PASSWORD` | with `DEMO_MODE="true"` | Password for the seeded demo accounts (no default, at least 10 characters) |
+| `SEED_DEMO_PASSWORD` | no | Password for direct sign-in to the seeded demo accounts (at least 10 characters; empty = random) |
 
 Secrets live only in environment variables; `.env*` is git-ignored.
 

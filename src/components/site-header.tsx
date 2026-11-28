@@ -16,7 +16,7 @@ export function Logo() {
         <rect x="0" y="11" width="30" height="8" fill="var(--paper)" />
         <path d="M9 22 L15 7 L21 22" fill="none" stroke="var(--ink)" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
-      <span className="font-display text-lg font-semibold tracking-tight max-[359px]:sr-only">AustriaStart</span>
+      <span className="font-display text-lg font-semibold tracking-tight max-[399px]:sr-only">AustriaStart</span>
     </Link>
   );
 }

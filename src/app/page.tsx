@@ -85,6 +85,29 @@ export default async function Home() {
         </Container>
       </section>
 
+      {/* Demo video: what the site is for, told by Starty (recorded on DEMO DATA) */}
+      <section aria-labelledby="demo-video-title" className="border-b border-line">
+        <Container className="py-14 sm:py-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Watch the demo</p>
+          <h2 id="demo-video-title" className="mt-2 text-3xl font-semibold">See AustriaStart in 90 seconds</h2>
+          <p className="prose-text mt-3 max-w-2xl text-muted">Starty, our assistant, shows what the site does: guides with deadlines, your checklist, questions by voice and a letter that turns into a to-do.</p>
+          <div className="mt-8 overflow-hidden rounded-3xl border border-line bg-[#16181b] shadow-[0_30px_70px_-30px_rgba(27,29,31,0.6)]">
+            <video
+              className="block aspect-video w-full"
+              controls
+              playsInline
+              preload="metadata"
+              poster="/video/austriastart-demo-poster.jpg"
+              aria-label="AustriaStart demo video, 90 seconds, narrated by Starty, with burned-in English subtitles"
+            >
+              <source src="/video/austriastart-demo.mp4" type="video/mp4" />
+              Your browser can’t play this video. <a href="/video/austriastart-demo.mp4">Download it (MP4, 8 MB)</a>.
+            </video>
+          </div>
+          <p className="mt-3 text-xs text-muted">Recorded on the live site with DEMO DATA (a fictional student, Sofia). Narration voice generated with ElevenLabs.</p>
+        </Container>
+      </section>
+
       {/* Features */}
       <section>
         <Container className="py-16">

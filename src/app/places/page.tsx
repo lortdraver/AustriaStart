@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { parseJson } from "@/lib/json";
 import { Container, PageHeader, StatusBadge, formatDate } from "@/components/ui";
 
-import { photoLicenseUrls, placePhotos } from "./photos";
+import { illustratedPlaces, photoLicenseUrls, placePhotos } from "./photos";
 
 export const metadata: Metadata = { title: "Useful places in Klagenfurt & Carinthia" };
 
@@ -40,13 +40,15 @@ export default async function PlacesPage() {
                 .map((p) => {
                   const services = parseJson<string[]>(p.services, []);
                   const photo = placePhotos[p.slug];
+                  const illustrated = illustratedPlaces.has(p.slug);
+                  const image = photo?.file ?? (illustrated ? `illustration-${p.slug}.webp` : null);
                   return (
                     <li
                       key={p.slug}
                       id={p.slug}
                       className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5"
-                      style={photo ? {
-                        backgroundImage: `linear-gradient(90deg, var(--surface) 12%, color-mix(in srgb, var(--surface) 96%, transparent) 48%, color-mix(in srgb, var(--surface) 84%, transparent)), url("/places/${photo.file}")`,
+                      style={image ? {
+                        backgroundImage: `linear-gradient(90deg, var(--surface) 12%, color-mix(in srgb, var(--surface) 96%, transparent) 48%, color-mix(in srgb, var(--surface) 84%, transparent)), url("/places/${image}")`,
                         backgroundPosition: "center right",
                         backgroundSize: "cover",
                       } : undefined}
@@ -76,9 +78,10 @@ export default async function PlacesPage() {
                           <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">Source</a>
                         )}
                         <span>Checked {formatDate(p.lastVerifiedAt)}</span>
+                        {illustrated && <span>AI-generated illustration</span>}
                         {photo && (
                           <span>
-                            Photo: <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.source.replaceAll(" ", "_"))}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{photo.author}</a>
+                            {photo.subject ?? "Photo"}: <a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.source.replaceAll(" ", "_"))}`} target="_blank" rel="noopener noreferrer" className="hover:underline">{photo.author}</a>
                             {" · "}
                             <a href={photoLicenseUrls[photo.license]} target="_blank" rel="noopener noreferrer" className="hover:underline">{photo.license}</a>
                             {" · cropped"}

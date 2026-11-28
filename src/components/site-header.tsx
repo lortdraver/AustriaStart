@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search, Menu, LayoutDashboard, Shield } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Container, btn } from "./ui";
+import { ThemeSelect } from "./theme-select";
 import { AssistantWidget } from "./assistant-widget";
 import { aiProviderLabel } from "@/lib/config";
 
@@ -43,6 +44,7 @@ export async function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <ThemeSelect />
           <Link href="/search" className={`${btn.ghost} max-sm:hidden`} aria-label="Search">
             <Search size={18} aria-hidden />
           </Link>

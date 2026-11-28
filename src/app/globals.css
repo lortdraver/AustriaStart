@@ -6,70 +6,41 @@
  * that carry fixed meaning everywhere (legal / university / recommended / estimate, verified / needs verification, DEMO DATA).
  */
 :root {
-  --paper: #f6f4ef;
-  --surface: #ffffff;
-  --surface-2: #efece5;
-  --ink: #1b1d1f;
-  --muted: #5b5f66;
-  --line: #e2ded4;
-  --accent: #a8232b;
-  --accent-soft: #f6e3e2;
-  --accent-ink: #ffffff;
+  color-scheme: light dark;
+  --paper: light-dark(#f6f4ef, #121416);
+  --surface: light-dark(#ffffff, #1a1d20);
+  --surface-2: light-dark(#efece5, #22262a);
+  --ink: light-dark(#1b1d1f, #ecebe6);
+  --muted: light-dark(#5b5f66, #a5a9af);
+  --line: light-dark(#e2ded4, #2e3237);
+  --accent: light-dark(#a8232b, #e0636a);
+  --accent-soft: light-dark(#f6e3e2, #3a2224);
+  --accent-ink: light-dark(#ffffff, #1a0b0c);
 
-  --legal: #1f4e79;
-  --legal-soft: #e3ecf5;
-  --uni: #5a3d8a;
-  --uni-soft: #ece6f5;
-  --recommend: #2f5d50;
-  --recommend-soft: #e2efe9;
-  --estimate: #7a5a12;
-  --estimate-soft: #f5ecd6;
+  --legal: light-dark(#1f4e79, #8db8e3);
+  --legal-soft: light-dark(#e3ecf5, #1c2a38);
+  --uni: light-dark(#5a3d8a, #c0a6ea);
+  --uni-soft: light-dark(#ece6f5, #2a2238);
+  --recommend: light-dark(#2f5d50, #8cc7b3);
+  --recommend-soft: light-dark(#e2efe9, #1b2c27);
+  --estimate: light-dark(#7a5a12, #e2c072);
+  --estimate-soft: light-dark(#f5ecd6, #33291a);
 
-  --ok: #2f6b4a;
-  --ok-soft: #e1f0e7;
-  --warn: #8a5a00;
-  --warn-soft: #fbeed3;
-  --danger: #a8232b;
-  --danger-soft: #f8e1e0;
+  --ok: light-dark(#2f6b4a, #85c9a2);
+  --ok-soft: light-dark(#e1f0e7, #1b2c22);
+  --warn: light-dark(#8a5a00, #eac06a);
+  --warn-soft: light-dark(#fbeed3, #33291a);
+  --danger: light-dark(#a8232b, #ef8a8f);
+  --danger-soft: light-dark(#f8e1e0, #3a2224);
 
-  --demo: #6b2fa0;
-  --demo-soft: #f1e6fa;
-  --focus: #1f4e79;
+  --demo: light-dark(#6b2fa0, #d1a8f5);
+  --demo-soft: light-dark(#f1e6fa, #2c2036);
+  --focus: light-dark(#1f4e79, #8db8e3);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121416;
-    --surface: #1a1d20;
-    --surface-2: #22262a;
-    --ink: #ecebe6;
-    --muted: #a5a9af;
-    --line: #2e3237;
-    --accent: #e0636a;
-    --accent-soft: #3a2224;
-    --accent-ink: #1a0b0c;
 
-    --legal: #8db8e3;
-    --legal-soft: #1c2a38;
-    --uni: #c0a6ea;
-    --uni-soft: #2a2238;
-    --recommend: #8cc7b3;
-    --recommend-soft: #1b2c27;
-    --estimate: #e2c072;
-    --estimate-soft: #33291a;
-
-    --ok: #85c9a2;
-    --ok-soft: #1b2c22;
-    --warn: #eac06a;
-    --warn-soft: #33291a;
-    --danger: #ef8a8f;
-    --danger-soft: #3a2224;
-
-    --demo: #d1a8f5;
-    --demo-soft: #2c2036;
-    --focus: #8db8e3;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --color-paper: var(--paper);
@@ -348,7 +319,7 @@ button.assistant-card:hover { box-shadow: 0 10px 26px -12px rgba(27, 29, 31, 0.4
   left: 0;
   bottom: 0;
   font: 800 13px/1 var(--font-body), system-ui, sans-serif;
-  color: #4f63d8;
+  color: light-dark(#4f63d8, #8da2ff);
   opacity: 0;
   animation: mascot-z 3.6s ease-out infinite;
 }
@@ -359,9 +330,6 @@ button.assistant-card:hover { box-shadow: 0 10px 26px -12px rgba(27, 29, 31, 0.4
   15% { opacity: 1; }
   70% { opacity: 0.9; }
   100% { opacity: 0; transform: translate(120%, -200%) scale(1.4) rotate(8deg); }
-}
-@media (prefers-color-scheme: dark) {
-  .mascot-zzz span { color: #8da2ff; }
 }
 .assistant-startle { animation: assistant-startle 420ms cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes assistant-startle {
